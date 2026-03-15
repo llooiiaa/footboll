@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>موسوعة كرة القدم الكونية - الإصدار الأسطوري</title>
+    <!-- Tailwind CSS for quick styling (optional, but helpful) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a1f0a;
+            color: #fff;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* Custom animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        .float {
+            animation: float 6s ease-in-out infinite;
+        }
+        /* Glassmorphism */
+        .glass {
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            transition: transform 0.2s;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(76, 175, 80, 0.5);
+        }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #1a2a1a; }
+        ::-webkit-scrollbar-thumb { background: #4caf50; border-radius: 10px; }
+
+        #app {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto;
+            z-index: 20;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #4caf50;
+            text-shadow: 0 0 10px rgba(0,255,0,0.3);
+        }
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .header-btn {
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid #4caf50;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .header-btn:active {
+            background: #4caf50;
+            color: black;
+        }
+
+        /* Sidebars */
+        .sidebar, .settings-panel {
+            position: fixed;
+            top: 0;
+            width: 85%;
+            max-width: 320px;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            pointer-events: auto;
+            z-index: 100;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid #4caf50;
+            overflow-y: auto;
+            direction: rtl;
+            box-shadow: 0 0 30px rgba(0,255,0,0.2);
+        }
+        .sidebar {
+            right: 0;
+            transform: translateX(100%);
+            border-left: none;
+            border-right: 4px solid #4caf50;
+        }
+        .sidebar.open {
+            transform: translateX(0);
+        }
+        .settings-panel {
+            left: 0;
+            transform: translateX(-100%);
+            border-right: 4px solid #4caf50;
+        }
+        .settings-panel.open {
+            transform: translateX(0);
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 2rem;
+            color: #4caf50;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+        }
+        .sidebar h2, .settings-panel h2 {
+            font-size: 2rem;
+            color: #4caf50;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .nav-list {
+            list-style: none;
+            padding: 0;
+        }
+        .nav-list li {
+            margin: 15px 0;
+        }
+        .nav-list a {
+            display: block;
+            padding: 15px 20px;
+            background: rgba(76,175,80,0.1);
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-size: 1.3rem;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+        .nav-list a:active {
+            background: #4caf50;
+            color: black;
+            border-color: #4caf50;
+        }
+
+        /* Main content */
+        #main-content {
+            position: absolute;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 50px;
+            padding: 16px;
+            pointer-events: auto;
+            overflow-y: auto;
+            direction: rtl;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Cards */
+        .content-card {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #4caf50;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #ddd;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-item {
+            background: rgba(76,175,80,0.2);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #4caf50;
+        }
+        .stat-label {
+            font-size: 1rem;
+            color: #aaa;
+        }
+
+        /* Grid for items */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .item-card {
+            background: rgba(76,175,80,0.1);
+            border: 1px solid #4caf50;
+            border-radius: 20px;
+            padding: 15px 10px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+        .item-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            border: 2px solid #4caf50;
+            object-fit: cover;
+        }
+        .item-card h3 {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #4caf50;
+        }
+        .item-card p {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            background: rgba(76,175,80,0.2);
+            border: 1px solid #4caf50;
+            border-radius: 40px;
+            padding: 8px 20px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .page-btn:active {
+            background: #4caf50;
+            color: black;
+        }
+
+        /* Footer */
+        footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 10px;
+            text-align: center;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            color: #4caf50;
+            font-size: 0.8rem;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Navigation buttons */
+        .nav-buttons {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 30;
+            pointer-events: auto;
+        }
+        .nav-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            border: 2px solid #4caf50;
+            color: #4caf50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,255,0,0.3);
+            cursor: pointer;
+        }
+        .nav-btn:active {
+            background: #4caf50;
+            color: black;
+        }
+
+        /* Toggle switches */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #4caf50;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Canvas for Three.js -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div class="ui-layer">
+        <!-- Header -->
+        <header>
+            <div class="logo">⚽ الكون الكروي</div>
+            <div class="header-buttons">
+                <button class="header-btn" id="menuBtn">☰</button>
+                <button class="header-btn" id="settingsBtn">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Sidebar (menu) -->
+        <div class="sidebar" id="sidebar">
+            <div class="close-btn" id="closeSidebar">&times;</div>
+            <h2>القائمة</h2>
+            <ul class="nav-list">
+                <li><a href="#" data-page="home">🏠 الرئيسية</a></li>
+                <li><a href="#" data-page="clubs">🏟️ الأندية</a></li>
+                <li><a href="#" data-page="players">👤 اللاعبين</a></li>
+                <li><a href="#" data-page="competitions">🏆 البطولات</a></li>
+                <li><a href="#" data-page="matches">📅 المباريات</a></li>
+                <li><a href="#" data-page="stats">📊 الإحصائيات</a></li>
+                <li><a href="#" data-page="transfers">💰 سوق الانتقالات</a></li>
+                <li><a href="#" data-page="shop">🛒 المتجر</a></li>
+                <li><a href="#" data-page="forum">🗣️ المنتدى</a></li>
+            </ul>
+        </div>
+
+        <!-- Settings panel -->
+        <div class="settings-panel" id="settingsPanel">
+            <div class="close-btn" id="closeSettings">&times;</div>
+            <h2>الإعدادات</h2>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:10px;">السمة اللونية</label>
+                <select id="themeSelect" style="width:100%; padding:12px; background:#1a2a1a; border:1px solid #4caf50; border-radius:40px; color:white;">
+                    <option value="default">الأخضر (افتراضي)</option>
+                    <option value="red">أحمر (مانشستر)</option>
+                    <option value="blue">أزرق (تشيلسي)</option>
+                    <option value="gold">ذهبي (ريال مدريد)</option>
+                    <option value="black">أسود (يوفنتوس)</option>
+                    <option value="yellow">أصفر (دورتموند)</option>
+                    <option value="purple">بنفسجي (روما)</option>
+                    <option value="orange">برتقالي (هولندا)</option>
+                    <option value="pink">وردي (إنتر)</option>
+                    <option value="cyan">سماوي (مانشستر سيتي)</option>
+                    <option value="lime">ليموني (البرازيل)</option>
+                    <option value="indigo">نيلي (الأرجنتين)</option>
+                    <option value="brown">بني (بايرن)</option>
+                    <option value="gray">رمادي (أتلتيكو)</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:10px;">الوضع الليلي</label>
+                <button id="nightMode" style="width:100%; padding:12px; background:#1a2a1a; border:1px solid #4caf50; border-radius:40px; color:white;">تبديل</button>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:10px;">حجم الخط</label>
+                <input type="range" id="fontSize" min="12" max="24" value="16" style="width:100%;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:10px;">مستوى الصوت</label>
+                <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5" style="width:100%;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:10px;">تشغيل الموسيقى الخلفية</label>
+                <label class="switch">
+                    <input type="checkbox" id="bgMusicToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:10px;">سرعة دوران الخلفية</label>
+                <input type="range" id="bgSpeed" min="0" max="0.5" step="0.01" value="0.2" style="width:100%;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:10px;">اللغة (قيد التطوير)</label>
+                <select style="width:100%; padding:12px; background:#1a2a1a; border:1px solid #4caf50; border-radius:40px; color:white;">
+                    <option>العربية</option>
+                    <option>English</option>
+                </select>
+            </div>
+
+            <button id="resetSettings" style="width:100%; padding:12px; background:#dc2626; border:none; border-radius:40px; color:white; font-weight:bold;">إعادة ضبط</button>
+        </div>
+
+        <!-- Main content area -->
+        <main id="main-content">
+            <!-- سيتم حقن المحتوى هنا عبر JS -->
+        </main>
+
+        <!-- Navigation buttons -->
+        <div class="nav-buttons">
+            <div class="nav-btn" id="prevBtn">←</div>
+            <div class="nav-btn" id="nextBtn">→</div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <span>الأندية: <span id="totalClubs">0</span> | اللاعبين: <span id="totalPlayers">0</span> | المباريات: <span id="totalMatches">0</span></span>
+        </footer>
+    </div>
+</div>
+
+<!-- Import Three.js -->
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+        }
+    }
+</script>
+
+<script type="module">
+    // -------------------- Three.js Setup (Stadium background) --------------------
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a1f0a); // dark green
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(15, 8, 20);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.2;
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    controls.enableRotate = false;
+
+    // Lighting
+    const ambient = new THREE.AmbientLight(0x404060);
+    scene.add(ambient);
+    const dirLight = new THREE.DirectionalLight(0xffeedd, 1.5);
+    dirLight.position.set(10, 20, 10);
+    dirLight.castShadow = true;
+    dirLight.receiveShadow = true;
+    scene.add(dirLight);
+    const fillLight = new THREE.PointLight(0x4466aa, 0.8);
+    fillLight.position.set(-10, 5, 20);
+    scene.add(fillLight);
+
+    // Stadium model (simplified)
+    const fieldMat = new THREE.MeshStandardMaterial({ color: 0x1a5c1a });
+    const field = new THREE.Mesh(new THREE.CircleGeometry(12, 32), fieldMat);
+    field.rotation.x = -Math.PI / 2;
+    field.position.y = -0.1;
+    field.receiveShadow = true;
+    scene.add(field);
+
+    // Grass lines
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff });
+    for (let i = -12; i <= 12; i+=2) {
+        const points = [];
+        points.push(new THREE.Vector3(i, 0, -12));
+        points.push(new THREE.Vector3(i, 0, 12));
+        const geo = new THREE.BufferGeometry().setFromPoints(points);
+        const line = new THREE.Line(geo, lineMat);
+        line.position.y = 0.01;
+        scene.add(line);
+    }
+    for (let i = -12; i <= 12; i+=2) {
+        const points = [];
+        points.push(new THREE.Vector3(-12, 0, i));
+        points.push(new THREE.Vector3(12, 0, i));
+        const geo = new THREE.BufferGeometry().setFromPoints(points);
+        const line = new THREE.Line(geo, lineMat);
+        line.position.y = 0.01;
+        scene.add(line);
+    }
+
+    // Center circle
+    const circleGeo = new THREE.TorusGeometry(4, 0.1, 16, 100);
+    const circleMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const circle = new THREE.Mesh(circleGeo, circleMat);
+    circle.rotation.x = Math.PI / 2;
+    circle.position.y = 0.02;
+    scene.add(circle);
+
+    // Goals
+    const goalMat = new THREE.MeshStandardMaterial({ color: 0xcccccc });
+    const goal1 = new THREE.Mesh(new THREE.BoxGeometry(5, 1.5, 0.8), goalMat);
+    goal1.position.set(0, 0.8, 11);
+    goal1.castShadow = true;
+    goal1.receiveShadow = true;
+    scene.add(goal1);
+    const goal2 = goal1.clone();
+    goal2.position.set(0, 0.8, -11);
+    scene.add(goal2);
+
+    // Floating footballs
+    const ballGeo = new THREE.SphereGeometry(0.4, 16);
+    const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    for (let i = 0; i < 5; i++) {
+        const ball = new THREE.Mesh(ballGeo, ballMat);
+        ball.position.set(Math.sin(i)*4, 2 + i*0.5, Math.cos(i)*4);
+        ball.castShadow = true;
+        scene.add(ball);
+    }
+
+    // Stars
+    const starsGeo = new THREE.BufferGeometry();
+    const starsCount = 300;
+    const starsPos = new Float32Array(starsCount * 3);
+    for (let i = 0; i < starsCount * 3; i += 3) {
+        starsPos[i] = (Math.random() - 0.5) * 150;
+        starsPos[i+1] = (Math.random() - 0.5) * 80;
+        starsPos[i+2] = (Math.random() - 0.5) * 150 - 30;
+    }
+    starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
+    const starsMat = new THREE.PointsMaterial({ color: 0xffffaa, size: 0.15 });
+    const stars = new THREE.Points(starsGeo, starsMat);
+    scene.add(stars);
+
+    // Animate
+    function animateScene() {
+        requestAnimationFrame(animateScene);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animateScene();
+
+    // -------------------- Data Generation (HUGE) --------------------
+    const clubs = [];
+    const players = [];
+    const competitions = [];
+    const matches = [];
+
+    // Generate 10,000 clubs (مع شعارات)
+    for (let i = 1; i <= 10000; i++) {
+        clubs.push({
+            id: i,
+            name: `نادي ${i}`,
+            country: ['مصر', 'السعودية', 'إنجلترا', 'إسبانيا', 'إيطاليا', 'ألمانيا', 'فرنسا'][i % 7],
+            stadium: `ملعب ${i}`,
+            founded: 1900 + (i % 120),
+            logo: generateClubLogo(i)
+        });
+    }
+
+    // Generate 50,000 players (مع صور)
+    for (let i = 1; i <= 50000; i++) {
+        players.push({
+            id: i,
+            name: `لاعب ${i}`,
+            clubId: (i % 10000) + 1,
+            age: 18 + (i % 20),
+            nationality: ['مصري', 'سعودي', 'إنجليزي', 'إسباني', 'إيطالي', 'ألماني', 'فرنسي'][i % 7],
+            position: ['حارس', 'مدافع', 'وسط', 'مهاجم'][i % 4],
+            goals: Math.floor(Math.random() * 300),
+            assists: Math.floor(Math.random() * 150),
+            appearances: Math.floor(Math.random() * 500),
+            image: generatePlayerImage(i)
+        });
+    }
+
+    // Generate 500 competitions (مع شعارات)
+    for (let i = 1; i <= 500; i++) {
+        competitions.push({
+            id: i,
+            name: `بطولة ${i}`,
+            country: 'دولي',
+            tier: i % 3 + 1,
+            teams: 20 + (i % 10),
+            logo: generateCompetitionLogo(i)
+        });
+    }
+
+    // Generate 100,000 matches
+    for (let i = 1; i <= 100000; i++) {
+        matches.push({
+            id: i,
+            homeClubId: (i % 10000) + 1,
+            awayClubId: ((i+5000) % 10000) + 1,
+            competitionId: (i % 500) + 1,
+            date: new Date(2025, i%12, i%28).toLocaleDateString('ar-EG'),
+            homeScore: Math.floor(Math.random() * 5),
+            awayScore: Math.floor(Math.random() * 5)
+        });
+    }
+
+    // Update footer counts
+    document.getElementById('totalClubs').textContent = clubs.length.toLocaleString();
+    document.getElementById('totalPlayers').textContent = players.length.toLocaleString();
+    document.getElementById('totalMatches').textContent = matches.length.toLocaleString();
+
+    // Helper functions to generate images/canvas logos
+    function generateClubLogo(seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 100;
+        canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        const hue = (seed * 31) % 360;
+        ctx.fillStyle = `hsl(${hue}, 70%, 30%)`;
+        ctx.fillRect(0, 0, 100, 100);
+        ctx.fillStyle = `hsl(${hue}, 90%, 60%)`;
+        ctx.beginPath();
+        ctx.arc(50, 50, 40, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 40px Arial';
+        ctx.fillText(seed%10, 40, 70);
+        return canvas.toDataURL();
+    }
+
+    function generatePlayerImage(seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 100;
+        canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        const hue = (seed * 17) % 360;
+        ctx.fillStyle = `hsl(${hue}, 70%, 40%)`;
+        ctx.fillRect(0, 0, 100, 100);
+        // رسم وجه بسيط
+        ctx.fillStyle = `hsl(${hue}, 80%, 60%)`;
+        ctx.beginPath();
+        ctx.arc(50, 40, 20, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(40, 35, 4, 0, Math.PI*2);
+        ctx.arc(60, 35, 4, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.arc(40, 35, 2, 0, Math.PI*2);
+        ctx.arc(60, 35, 2, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 20px Arial';
+        ctx.fillText('#'+seed, 20, 90);
+        return canvas.toDataURL();
+    }
+
+    function generateCompetitionLogo(seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 100;
+        canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        const hue = (seed * 43) % 360;
+        ctx.fillStyle = `hsl(${hue}, 70%, 30%)`;
+        ctx.fillRect(0, 0, 100, 100);
+        ctx.fillStyle = `hsl(${hue}, 90%, 60%)`;
+        ctx.beginPath();
+        ctx.moveTo(50, 10);
+        ctx.lineTo(90, 90);
+        ctx.lineTo(10, 90);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 30px Arial';
+        ctx.fillText('🏆', 30, 70);
+        return canvas.toDataURL();
+    }
+
+    // -------------------- Routing & Page Rendering --------------------
+    const mainContent = document.getElementById('main-content');
+
+    function renderHome() {
+        const totalGoals = players.reduce((acc, p) => acc + p.goals, 0);
+        const avgAge = players.reduce((acc, p) => acc + p.age, 0) / players.length;
+        mainContent.innerHTML = `
+            <div class="content-card">
+                <h1>مرحباً في موسوعة كرة القدم الكونية</h1>
+                <p>أضخم موقع كرة قدم في العالم! يحتوي على <strong>${clubs.length.toLocaleString()}</strong> نادٍ، <strong>${players.length.toLocaleString()}</strong> لاعب، وأكثر من <strong>${matches.length.toLocaleString()}</strong> مباراة.</p>
+                <div class="stats-grid">
+                    <div class="stat-item"><span class="stat-number">${clubs.length.toLocaleString()}</span><div class="stat-label">نادي</div></div>
+                    <div class="stat-item"><span class="stat-number">${players.length.toLocaleString()}</span><div class="stat-label">لاعب</div></div>
+                    <div class="stat-item"><span class="stat-number">${matches.length.toLocaleString()}</span><div class="stat-label">مباراة</div></div>
+                    <div class="stat-item"><span class="stat-number">${totalGoals.toLocaleString()}</span><div class="stat-label">هدف</div></div>
+                    <div class="stat-item"><span class="stat-number">${avgAge.toFixed(1)}</span><div class="stat-label">متوسط العمر</div></div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderClubs(page = 1) {
+        const perPage = 20;
+        const start = (page - 1) * perPage;
+        const items = clubs.slice(start, start + perPage);
+        let html = `
+            <h2>الأندية (${clubs.length.toLocaleString()})</h2>
+            <div class="items-grid">
+        `;
+        items.forEach(club => {
+            html += `
+                <div class="item-card" data-club-id="${club.id}">
+                    <img src="${club.logo}" alt="${club.name}">
+                    <h3>${club.name}</h3>
+                    <p>${club.country}</p>
+                    <button class="view-club mt-2 bg-green-600 px-3 py-1 rounded-full text-sm text-white">عرض</button>
+                </div>
+            `;
+        });
+        html += `</div><div class="pagination">`;
+        if (page > 1) html += `<button class="page-btn" data-page="${page-1}">السابق</button>`;
+        if (start + perPage < clubs.length) html += `<button class="page-btn" data-page="${page+1}">التالي</button>`;
+        html += `</div>`;
+        mainContent.innerHTML = html;
+
+        document.querySelectorAll('.view-club').forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                const clubId = items[idx].id;
+                renderClubDetail(clubId);
+            });
+        });
+        document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const newPage = parseInt(e.target.dataset.page);
+                renderClubs(newPage);
+            });
+        });
+    }
+
+    function renderClubDetail(clubId) {
+        const club = clubs.find(c => c.id === clubId);
+        if (!club) return;
+        const clubPlayers = players.filter(p => p.clubId === clubId).slice(0, 8);
+        mainContent.innerHTML = `
+            <div class="content-card">
+                <button id="backToClubs" class="mb-4 text-green-400 text-xl">&larr; العودة</button>
+                <div class="flex flex-col items-center">
+                    <img src="${club.logo}" class="w-32 h-32 rounded-full border-4 border-green-500 mb-4">
+                    <h2>${club.name}</h2>
+                    <p class="text-center">البلد: ${club.country} | تأسس: ${club.founded} | الملعب: ${club.stadium}</p>
+                </div>
+                <h3 class="text-xl mt-6">أبرز اللاعبين</h3>
+                <div class="items-grid">
+                    ${clubPlayers.map(p => `
+                        <div class="item-card">
+                            <img src="${p.image}" class="w-16 h-16 rounded-full">
+                            <h4>${p.name}</h4>
+                            <p>${p.position}</p>
+                            <p class="text-xs">الأهداف: ${p.goals}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        document.getElementById('backToClubs').addEventListener('click', () => renderClubs(1));
+    }
+
+    function renderPlayers(page = 1) {
+        const perPage = 20;
+        const start = (page - 1) * perPage;
+        const items = players.slice(start, start + perPage);
+        let html = `<h2>اللاعبين (${players.length.toLocaleString()})</h2><div class="items-grid">`;
+        items.forEach(player => {
+            html += `
+                <div class="item-card">
+                    <img src="${player.image}" class="w-16 h-16 rounded-full">
+                    <h3>${player.name}</h3>
+                    <p>${player.nationality} - ${player.position}</p>
+                    <p class="text-sm">الأهداف: ${player.goals} | تمريرات: ${player.assists}</p>
+                </div>
+            `;
+        });
+        html += `</div><div class="pagination">`;
+        if (page > 1) html += `<button class="page-btn" data-page="${page-1}">السابق</button>`;
+        if (start + perPage < players.length) html += `<button class="page-btn" data-page="${page+1}">التالي</button>`;
+        html += `</div>`;
+        mainContent.innerHTML = html;
+        document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                renderPlayers(parseInt(e.target.dataset.page));
+            });
+        });
+    }
+
+    function renderCompetitions(page = 1) {
+        const perPage = 20;
+        const start = (page - 1) * perPage;
+        const items = competitions.slice(start, start + perPage);
+        let html = `<h2>البطولات (${competitions.length.toLocaleString()})</h2><div class="items-grid">`;
+        items.forEach(comp => {
+            html += `
+                <div class="item-card">
+                    <img src="${comp.logo}" class="w-16 h-16 rounded-full">
+                    <h3>${comp.name}</h3>
+                    <p>المستوى ${comp.tier}</p>
+                </div>
+            `;
+        });
+        html += `</div><div class="pagination">`;
+        if (page > 1) html += `<button class="page-btn" data-page="${page-1}">السابق</button>`;
+        if (start + perPage < competitions.length) html += `<button class="page-btn" data-page="${page+1}">التالي</button>`;
+        html += `</div>`;
+        mainContent.innerHTML = html;
+        document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                renderCompetitions(parseInt(e.target.dataset.page));
+            });
+        });
+    }
+
+    function renderMatches(page = 1) {
+        const perPage = 15;
+        const start = (page - 1) * perPage;
+        const items = matches.slice(start, start + perPage);
+        let html = `<h2>المباريات (${matches.length.toLocaleString()})</h2><div class="space-y-2">`;
+        items.forEach(match => {
+            const homeClub = clubs.find(c => c.id === match.homeClubId)?.name || 'غير معروف';
+            const awayClub = clubs.find(c => c.id === match.awayClubId)?.name || 'غير معروف';
+            html += `
+                <div class="glass-card p-3 flex justify-between items-center text-sm">
+                    <span>${homeClub} ${match.homeScore} - ${match.awayScore} ${awayClub}</span>
+                    <span class="text-green-300">${match.date}</span>
+                </div>
+            `;
+        });
+        html += `</div><div class="pagination">`;
+        if (page > 1) html += `<button class="page-btn" data-page="${page-1}">السابق</button>`;
+        if (start + perPage < matches.length) html += `<button class="page-btn" data-page="${page+1}">التالي</button>`;
+        html += `</div>`;
+        mainContent.innerHTML = html;
+        document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                renderMatches(parseInt(e.target.dataset.page));
+            });
+        });
+    }
+
+    function renderStats() {
+        const totalGoals = players.reduce((acc, p) => acc + p.goals, 0);
+        const totalAssists = players.reduce((acc, p) => acc + p.assists, 0);
+        const avgAge = players.reduce((acc, p) => acc + p.age, 0) / players.length;
+        const topScorer = players.reduce((max, p) => p.goals > max.goals ? p : max, players[0]);
+        mainContent.innerHTML = `
+            <div class="content-card">
+                <h2>الإحصائيات العامة</h2>
+                <div class="stats-grid">
+                    <div class="stat-item"><span class="stat-number">${clubs.length.toLocaleString()}</span><div class="stat-label">نادي</div></div>
+                    <div class="stat-item"><span class="stat-number">${players.length.toLocaleString()}</span><div class="stat-label">لاعب</div></div>
+                    <div class="stat-item"><span class="stat-number">${matches.length.toLocaleString()}</span><div class="stat-label">مباراة</div></div>
+                    <div class="stat-item"><span class="stat-number">${totalGoals.toLocaleString()}</span><div class="stat-label">هدف</div></div>
+                    <div class="stat-item"><span class="stat-number">${totalAssists.toLocaleString()}</span><div class="stat-label">تمريرة</div></div>
+                    <div class="stat-item"><span class="stat-number">${avgAge.toFixed(1)}</span><div class="stat-label">متوسط العمر</div></div>
+                </div>
+                <h3 class="text-xl mt-6">الهداف التاريخي</h3>
+                <div class="glass-card p-4 flex items-center gap-4">
+                    <img src="${topScorer.image}" class="w-20 h-20 rounded-full">
+                    <div>
+                        <h4 class="text-2xl font-bold">${topScorer.name}</h4>
+                        <p>${topScorer.nationality} | ${topScorer.position}</p>
+                        <p class="text-green-400">${topScorer.goals} هدف</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderTransfers() {
+        mainContent.innerHTML = `
+            <div class="content-card">
+                <h2>سوق الانتقالات</h2>
+                <ul class="list-disc pr-5 space-y-2">
+                    <li>🔄 مبابي → ريال مدريد (200 مليون)</li>
+                    <li>🔄 هالاند → برشلونة (180 مليون)</li>
+                    <li>🔄 صلاح → الاتحاد (100 مليون)</li>
+                    <li>🔄 دي بروين → الهلال (80 مليون)</li>
+                    <li>🔄 بيلينغهام → مانشستر يونايتد (150 مليون)</li>
+                </ul>
+            </div>
+        `;
+    }
+
+    function renderShop() {
+        mainContent.innerHTML = `
+            <div class="content-card">
+                <h2>المتجر الرسمي</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-card p-4 text-center">
+                        <span class="text-5xl">👕</span>
+                        <p>قمصان أندية</p>
+                        <p class="text-green-400">من 50$</p>
+                    </div>
+                    <div class="glass-card p-4 text-center">
+                        <span class="text-5xl">⚽</span>
+                        <p>كرات المباريات</p>
+                        <p class="text-green-400">من 30$</p>
+                    </div>
+                    <div class="glass-card p-4 text-center">
+                        <span class="text-5xl">🧣</span>
+                        <p>أوشحة</p>
+                        <p class="text-green-400">من 15$</p>
+                    </div>
+                    <div class="glass-card p-4 text-center">
+                        <span class="text-5xl">🏆</span>
+                        <p>مجسمات كؤوس</p>
+                        <p class="text-green-400">من 100$</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderForum() {
+        mainContent.innerHTML = `
+            <div class="content-card">
+                <h2>منتدى الجماهير</h2>
+                <ul class="list-disc pr-5 space-y-2">
+                    <li>🗣️ من هو أفضل لاعب في العالم؟ (178 رد)</li>
+                    <li>🗣️ توقعات كأس العالم 2026 (95 رد)</li>
+                    <li>🗣️ مناقشة صفقة مبابي المحتملة (203 رد)</li>
+                    <li>🗣️ تشكيلة الأحلام عبر التاريخ (67 رد)</li>
+                </ul>
+            </div>
+        `;
+    }
+
+    // Router
+    function router() {
+        const hash = window.location.hash.slice(1) || '/';
+        if (hash === '/' || hash === 'home') renderHome();
+        else if (hash === 'clubs') renderClubs(1);
+        else if (hash === 'players') renderPlayers(1);
+        else if (hash === 'competitions') renderCompetitions(1);
+        else if (hash === 'matches') renderMatches(1);
+        else if (hash === 'stats') renderStats();
+        else if (hash === 'transfers') renderTransfers();
+        else if (hash === 'shop') renderShop();
+        else if (hash === 'forum') renderForum();
+        else renderHome();
+    }
+
+    window.addEventListener('hashchange', router);
+    window.addEventListener('load', () => {
+        if (!window.location.hash) window.location.hash = 'home';
+        else router();
+    });
+
+    // UI Controls
+    const sidebar = document.getElementById('sidebar');
+    const settingsPanel = document.getElementById('settingsPanel');
+    document.getElementById('menuBtn').addEventListener('click', () => sidebar.classList.add('open'));
+    document.getElementById('closeSidebar').addEventListener('click', () => sidebar.classList.remove('open'));
+    document.getElementById('settingsBtn').addEventListener('click', () => settingsPanel.classList.add('open'));
+    document.getElementById('closeSettings').addEventListener('click', () => settingsPanel.classList.remove('open'));
+
+    document.querySelectorAll('.nav-list a').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const page = link.dataset.page;
+            window.location.hash = page;
+            sidebar.classList.remove('open');
+        });
+    });
+
+    // Next/Prev buttons (simple navigation)
+    document.getElementById('prevBtn').addEventListener('click', () => {
+        const current = window.location.hash.slice(1) || 'home';
+        const pages = ['home', 'clubs', 'players', 'competitions', 'matches', 'stats', 'transfers', 'shop', 'forum'];
+        let idx = pages.indexOf(current);
+        if (idx === -1) idx = 0;
+        idx = (idx - 1 + pages.length) % pages.length;
+        window.location.hash = pages[idx];
+    });
+    document.getElementById('nextBtn').addEventListener('click', () => {
+        const current = window.location.hash.slice(1) || 'home';
+        const pages = ['home', 'clubs', 'players', 'competitions', 'matches', 'stats', 'transfers', 'shop', 'forum'];
+        let idx = pages.indexOf(current);
+        if (idx === -1) idx = 0;
+        idx = (idx + 1) % pages.length;
+        window.location.hash = pages[idx];
+    });
+
+    // Settings
+    const themeSelect = document.getElementById('themeSelect');
+    themeSelect.addEventListener('change', () => {
+        const theme = themeSelect.value;
+        let color;
+        switch (theme) {
+            case 'red': color = '#8b0000'; break;
+            case 'blue': color = '#00008b'; break;
+            case 'gold': color = '#b8860b'; break;
+            case 'black': color = '#1a1a1a'; break;
+            case 'yellow': color = '#9acd32'; break;
+            case 'purple': color = '#4b0082'; break;
+            case 'orange': color = '#ff8c00'; break;
+            case 'pink': color = '#ff69b4'; break;
+            case 'cyan': color = '#00ced1'; break;
+            case 'lime': color = '#32cd32'; break;
+            case 'indigo': color = '#4b0082'; break;
+            case 'brown': color = '#8b4513'; break;
+            case 'gray': color = '#2f4f4f'; break;
+            default: color = '#0a1f0a';
+        }
+        scene.background.set(color);
+    });
+
+    let night = false;
+    document.getElementById('nightMode').addEventListener('click', () => {
+        night = !night;
+        scene.background.set(night ? '#050505' : '#0a1f0a');
+    });
+
+    document.getElementById('fontSize').addEventListener('input', (e) => {
+        document.body.style.fontSize = e.target.value + 'px';
+    });
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const masterGain = audioCtx.createGain();
+    masterGain.connect(audioCtx.destination);
+    document.getElementById('volume').addEventListener('input', (e) => {
+        masterGain.gain.value = parseFloat(e.target.value);
+    });
+
+    // Background music toggle (simple)
+    let bgMusic = null;
+    document.getElementById('bgMusicToggle').addEventListener('change', (e) => {
+        if (e.target.checked) {
+            // Create a simple oscillator as background "music"
+            if (!bgMusic) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = 60;
+                gain.gain.value = 0.05 * masterGain.gain.value;
+                osc.connect(gain);
+                gain.connect(masterGain);
+                osc.start();
+                bgMusic = { osc, gain };
+            }
+        } else {
+            if (bgMusic) {
+                bgMusic.osc.stop();
+                bgMusic = null;
+            }
+        }
+    });
+
+    document.getElementById('bgSpeed').addEventListener('input', (e) => {
+        controls.autoRotateSpeed = parseFloat(e.target.value);
+    });
+
+    document.getElementById('resetSettings').addEventListener('click', () => {
+        themeSelect.value = 'default';
+        scene.background.set('#0a1f0a');
+        document.getElementById('fontSize').value = 16;
+        document.body.style.fontSize = '16px';
+        document.getElementById('volume').value = 0.5;
+        masterGain.gain.value = 0.5;
+        document.getElementById('bgSpeed').value = 0.2;
+        controls.autoRotateSpeed = 0.2;
+        night = false;
+        if (bgMusic) {
+            bgMusic.osc.stop();
+            bgMusic = null;
+        }
+        document.getElementById('bgMusicToggle').checked = false;
+    });
+
+    // Resize
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
+</html>
